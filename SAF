@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.A.F — Handmade with Soul</title>
+    <meta name="description" content="S.A.F - Luxury handmade products crafted with passion and purpose. Discover authentic artisanal craftsmanship.">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif; /* Modern serif fallback */
+            line-height: 1.6;
+            color: #4a4a4a;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #f5f5f0 0%, #e8e3d8 100%);
+        }
+        .sans-serif { font-family: 'Helvetica Neue', Arial, sans-serif; }
+        .serif { font-family: 'Playfair Display', Georgia, serif; }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8f6f0 0%, #e0d9cc 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.8s ease-out;
+        }
+        #loader.hidden { opacity: 0; pointer-events: none; }
+        .logo-load {
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #8b7355, #a68a64);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoReveal 2s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes logoReveal {
+            0% { opacity: 0; transform: scale(0.5) rotate(-180deg); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 5%;
+            background: rgba(248, 246, 240, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled { background: rgba(232, 227, 216, 0.98); box-shadow: 0 2px 20px rgba(139, 115, 85, 0.1); }
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+        }
+        nav li { margin: 0 2rem; }
+        nav a {
+            color: #4a4a4a;
+            text-decoration: none;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        nav a:hover { color: #8b7355; }
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #8b7355;
+            transition: width 0.3s ease;
+        }
+        nav a:hover::after { width: 100%; }
+
+        /* Hero Section */
+        #hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background: linear-gradient(rgba(139,115,85,0.6), rgba(232,227,216,0.4)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect fill="%23f0e6d2" width="1200" height="800"/><text x="50%" y="50%" font-family="serif" font-size="120" fill="%23d9c9a6" text-anchor="middle" dy=".3em">Handcrafted Texture</text></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* Parallax effect */
+        }
+        .hero-content h1 {
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #fff, #f8f6f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+        .hero-content p {
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out 0.3s;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+        .hero-content.animate h1,
+        .hero-content.animate p { opacity: 1; transform: translateY(0); }
+
+        /* Sections General */
+        section {
+            padding: clamp(80px, 15vw, 120px) 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        section h2 {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #4a4a4a;
+            position: relative;
+        }
+        section h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: #8b7355;
+            margin: 1rem auto;
+        }
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+        .fade-in-up.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* About */
+        #about {
+            background: rgba(248, 246, 240, 0.8);
+            text-align: center;
+        }
+        #about p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        /* Products */
+        #products {
+            background: #f8f6f0;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(139,115,85,0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(139,115,85,0.2);
+        }
+        .product-image {
+            height: 250px;
+            background: linear-gradient(45deg, #d9c9a6, #e0d9cc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #8b7355;
+            transition: transform 0.4s ease;
+        }
+        .product-card:hover .product-image { transform: scale(1.1); }
+        .product-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .product-info h3 {
+            font-size: 1.3rem;
+            color: #4a4a4a;
+            margin-bottom: 0.5rem;
+        }
+        .product-info p { color: #8b7355; font-family: 'Helvetica Neue', sans-serif; }
+
+        /* Process */
+        #process {
+            background: rgba(232, 227, 216, 0.5);
+        }
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .step {
+            text-align: center;
+            padding: 2rem;
+        }
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            background: #8b7355;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+        .step:hover .step-icon { transform: scale(1.1) rotate(5deg); }
+
+        /* Why Choose */
+        #why {
+            background: #f8f6f0;
+            text-align: center;
+        }
+        .counters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .counter {
+            padding: 2rem;
+        }
+        .counter-num {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #8b7355;
+            font-family: 'Playfair Display', serif;
+        }
+        .counter-label { font-size: 1.1rem; margin-top: 0.5rem; color: #4a4a4a; }
+
+        /* Testimonials */
+        #testimonials {
+            background: rgba(248, 246, 240, 0.8);
+        }
+        .testimonial-carousel {
+            max-width: 800px;
+            margin: 2rem auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        .testimonial {
+            padding: 3rem;
+            text-align: center;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .testimonial.active { opacity: 1; }
+        .testimonial p {
+            font-style: italic;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #4a4a4a;
+        }
+        .testimonial-author {
+            font-weight: bold;
+            color: #8b7355;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(139,115,85,0.7);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .carousel-nav:hover { background: #8b7355; }
+        #prev { left: 10px; }
+        #next { right: 10px; }
+
+        /* Contact */
+        #contact {
+            background: rgba(232, 227, 216, 0.5);
+            text-align: center;
+        }
+        .contact-form {
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #e0d9cc;
+            border-radius: 8px;
+            font-family: 'Helvetica Neue', sans-serif;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #8b7355;
+        }
+        .btn {
+            background: #8b7355;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+        .btn:hover { background: #a68a64; transform: translateY(-2px); }
+        .social-icons {
+            margin-top: 2rem;
+        }
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            margin: 0 1rem;
+            background: #8b7355;
+            color: white;
+            text-decoration: none;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .social-icons a:hover {
+            transform: translateY(-5px) scale(1.1);
+            background: #a68a64;
+        }
+
+        /* Music Toggle */
+        #music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: rgba(139,115,85,0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        #music-toggle:hover { background: #8b7355; transform: scale(1.1); }
+        #music-toggle.active { background: #a68a64; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav ul { flex-direction: column; gap: 1rem; }
+            nav li { margin: 0; }
+            #hero { background-attachment: scroll; }
+            .products-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Scroll Animations */
+        .intersection-observer { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; }
+        .intersection-observer.visible { opacity: 1; transform: translateY(0); }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="logo-load">S.A.F</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#why">Why S.A.F</a></li>
+            <li><a href="#testimonials">Testimonials</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="hero-content">
+            <h1>S.A.F</h1>
+            <p>Handmade with Passion. Crafted with Purpose.</p>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="fade-in-up">
+        <h2 class="serif">About S.A.F</h2>
+        <p class="sans-serif">At S.A.F, every piece tells a story of dedication and artistry. Our hands shape raw materials into timeless creations, blending traditional techniques with contemporary design. We believe true luxury lies in authenticity and the human touch that only handmade craftsmanship can provide.</p>
+        <p class="sans-serif">From concept to completion, passion guides every stitch, curve, and detail. Join us on this journey where soul meets skill.</p>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="fade-in-up">
+        <h2 class="serif">Products Showcase</h2>
+        <div class="products-grid">
+            <div class="product-card">
+                <div class="product-image">👜</div>
+                <div class="product-info">
+                    <h3>Signature Leather Bag</h3>
+                    <p>Hand-stitched with premium Italian leather</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">📿</div>
+                <div class="product-info">
+                    <h3>Artisan Necklace</h3>
+                    <p>Gemstones ethically sourced and hand-set</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">🪑</div>
+                <div class="product-info">
+                    <h3>Handcarved Chair</h3>
+                    <p>Solid oak, crafted over 40 hours</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">🕯️</div>
+                <div class="product-info">
+                    <h3>Scented Candle</h3>
+                    <p>Natural beeswax with essential oils</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">👗</div>
+                <div class="product-info">
+                    <h3>Silk Scarf</h3>
+                    <p>Hand-painted and block printed</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">🍃</div>
+                <div class="product-info">
+                    <h3>Wooden Jewelry Box</h3>
+                    <p>Walnut wood with brass inlays</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crafting Process -->
+    <section id="process" class="fade-in-up">
+        <h2 class="serif">Our Crafting Process</h2>
+        <div class="process-steps">
+            <div class="step">
+                <div class="step-icon">1</div>
+                <h3>Design</h3>
+                <p>Every piece begins with hand-drawn sketches capturing the soul of the design.</p>
+            </div>
+            <div class="step">
+                <div class="step-icon">2</div>
+                <h3>Material Selection</h3>
+                <p>Only the finest natural materials are chosen for their quality and story.</p>
+            </div>
+            <div class="step">
+                <div class="step-icon">3</div>
+                <h3>Craftsmanship</h3>
+                <p>Skilled artisans spend hours perfecting every detail by hand.</p>
+            </div>
+            <div class="step">
+                <div class="step-icon">4</div>
+                <h3>Quality Check</h3>
+                <p>Rigorous inspection ensures perfection before reaching you.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose S.A.F -->
+    <section id="why" class="fade-in-up">
+        <h2 class="serif">Why Choose S.A.F</h2>
+        <div class="counters">
+            <div class="counter">
+                <div class="counter-num" data-target="100">0</div>
+                <div class="counter-label">Unique Pieces</div>
+            </div>
+            <div class="counter">
+                <div class="counter-num" data-target="500">0</div>
+                <div class="counter-label">Hours of Craftsmanship</div>
+            </div>
+            <div class="counter">
+                <div class="counter-num" data-target="100">0</div>
+                <div class="counter-label">% Sustainable</div>
+            </div>
+            <div class="counter">
+                <div class="counter-num" data-target="5">0</div>
+                <div class="counter-label">Years Experience</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="fade-in-up">
+        <h2 class="serif">What Our Customers Say</h2>
+        <div class="testimonial-carousel">
+            <div class="testimonial active">
+                <p>"The attention to detail in my S.A.F bag is breathtaking. It's not just a purchase, it's a work of art I carry every day."</p>
+                <div class="testimonial-author">- Emily R., Architect</div>
+            </div>
+            <div class="testimonial">
+                <p>"I've never experienced such quality in handmade jewelry. Each piece feels alive with the artisan's passion."</p>
+                <div class="testimonial-author">- Marcus T., Designer</div>
+            </div>
+            <div class="testimonial">
+                <p>"S.A.F transformed my home with their furniture. The craftsmanship tells a story of dedication and excellence."</p>
+                <div class="testimonial-author">- Sophia L., Interior Stylist</div>
+            </div>
+            <button class="carousel-nav" id="prev">‹</button>
+            <button class="carousel-nav" id="next">›</button>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="fade-in-up">
+        <h2 class="serif">Get In Touch</h2>
+        <form class="contact-form">
+            <div class="form-group">
+                <input type="text" placeholder="Your Name" required>
+            </div>
+            <div class="form-group">
+                <input type="email" placeholder="Your Email" required>
+            </div>
+            <div class="form-group">
+                <textarea rows="5" placeholder="Your Message" required></textarea>
+            </div>
+            <button type="submit" class="btn">Send Message</button>
+        </form>
+        <div class="social-icons">
+            <a href="#" aria-label="Instagram">📷</a>
+            <a href="#" aria-label="Pinterest">📌</a>
+            <a href="#" aria-label="Etsy">🛍️</a>
+        </div>
+    </section>
+
+    <!-- Music Toggle -->
+    <button id="music-toggle" title="Toggle ambient music">🎵</button>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            document.querySelector('.logo-load').style.animation = 'logoReveal 1.5s ease-out forwards';
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2500);
+        });
+
+        // Navigation Scroll Effect
+        window.addEventListener('scroll', () => {
+            document.querySelector('nav').classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Hero Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const heroObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelector('.hero-content').classList.add('animate');
+                }
+            });
+        }, observerOptions);
+
+        heroObserver.observe(document.getElementById('hero'));
+
+        // Scroll Animations for Sections
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('section.fade-in-up').forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        });
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter-num');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    counters.forEach(counter => {
+                        const target = +counter.getAttribute('data-target');
+                        const increment = target / 100;
+                        let current = 0;
+                        const updateCounter = () => {
+                            if (current < target) {
+                                current += increment;
+                                counter.textContent = Math.ceil(current);
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                counter.textContent = target;
+                            }
+                        };
+                        updateCounter();
+                    });
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counterObserver.observe(document.getElementById('why'));
+
+        // Testimonial Carousel
+        let currentTestimonial = 0;
+        const testimonials = document.querySelectorAll('.testimonial');
+        const totalTestimonials = testimonials.length;
+
+        document.getElementById('next').addEventListener('click', () => {
+            testimonials[currentTestimonial].classList.remove('active');
+            currentTestimonial = (currentTestimonial + 1) % totalTestimonials;
+            testimonials[currentTestimonial].classList.add('active');
+        });
+
+        document.getElementById('prev').addEventListener('click', () => {
+            testimonials[currentTestimonial].classList.remove('active');
+            currentTestimonial = (currentTestimonial - 1 + totalTestimonials) % totalTestimonials;
+            testimonials[currentTestimonial].classList.add('active');
+        });
+
+        // Auto-rotate testimonials
+        setInterval(() => {
+            document.getElementById('next').click();
+        }, 5000);
+
+        // Contact Form
+        document.querySelector('.contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            e.target.reset();
+        });
+
+        // Music Toggle (Bonus Feature)
+        const musicToggle = document.getElementById('music-toggle');
+        let audioContext, oscillator;
+
+        musicToggle.addEventListener('click', () => {
+            if (!audioContext) {
+                // Create gentle ambient sound (nature/crafting inspired)
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(110, audioContext.currentTime); // Low ambient frequency
+                gainNode.gain.setValueAtTime(0.03, audioContext.currentTime); // Very quiet
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.type = 'sine';
+                oscillator.start();
+            } else if (audioContext.state === 'running') {
+                audioContext.suspend();
+                musicToggle.classList.remove('active');
+            } else {
+                audioContext.resume();
+                musicToggle.classList.add('active');
+            }
+            
+            musicToggle.classList.toggle('active');
+        });
+
+        // Page transitions (smooth scroll behavior already handled)
+        document.documentElement.style.scrollBehavior = 'smooth';
+    </script>
+</body>
+</html>
